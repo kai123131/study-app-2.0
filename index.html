@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Planner</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 900px;
+      padding: 2.5rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .form-section {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .add-button {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .add-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .add-button:active {
+      transform: translateY(0);
+    }
+
+    .add-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .sessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .session-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+
+    .session-card:hover {
+      border-color: #667eea;
+      transform: translateX(4px);
+    }
+
+    .session-card.completed {
+      opacity: 0.7;
+      background: #f8f9fa;
+    }
+
+    .checkbox-wrapper {
+      flex-shrink: 0;
+    }
+
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .session-content {
+      flex: 1;
+    }
+
+    .session-subject {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.25rem;
+    }
+
+    .session-card.completed .session-subject {
+      text-decoration: line-through;
+    }
+
+    .session-topic {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .session-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: #888;
+    }
+
+    .delete-button {
+      padding: 0.5rem 1rem;
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+
+    .delete-button:hover {
+      background: #ff3838;
+    }
+
+    .delete-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #888;
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .limit-warning {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      color: #856404;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 1.5rem;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .session-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .delete-button {
+        width: 100%;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1 id="planner-title">My Study Planner</h1>
+   </div>
+   <div class="stats">
+    <div class="stat-card">
+     <div class="stat-number" id="total-sessions">
+      0
+     </div>
+     <div class="stat-label">
+      Total Sessions
+     </div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-number" id="completed-sessions">
+      0
+     </div>
+     <div class="stat-label">
+      Completed
+     </div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-number" id="total-hours">
+      0
+     </div>
+     <div class="stat-label">
+      Total Hours
+     </div>
+    </div>
+   </div>
+   <div id="limit-warning" class="limit-warning" style="display: none;">
+    Maximum limit of 999 study sessions reached. Please delete some sessions to add more.
+   </div>
+   <div class="form-section">
+    <form id="study-form">
+     <div class="form-grid">
+      <div class="form-group"><label for="subject">Subject</label> <input type="text" id="subject" required placeholder="e.g., Mathematics">
+      </div>
+      <div class="form-group"><label for="topic">Topic</label> <input type="text" id="topic" required placeholder="e.g., Calculus">
+      </div>
+      <div class="form-group"><label for="duration">Duration (hours)</label> <input type="number" id="duration" required min="0.5" step="0.5" value="1">
+      </div>
+      <div class="form-group"><label for="date">Date</label> <input type="date" id="date" required>
+      </div>
+     </div><button type="submit" class="add-button" id="add-button"> <span id="add-button-text">Add Study Session</span> </button>
+    </form>
+   </div>
+   <div class="sessions-list" id="sessions-list">
+    <div class="empty-state">
+     <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+     </svg>
+     <p>No study sessions yet. Add your first session above!</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      planner_title: "My Study Planner",
+      add_button_text: "Add Study Session",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#ff4757",
+      font_family: "sans-serif",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let studySessions = [];
+    let isSubmitting = false;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        studySessions = data;
+        renderSessions();
+        updateStats();
+      }
+    };
+
+    async function initializeApp() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = today;
+
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = newConfig;
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  cfg.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  cfg.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  cfg.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  cfg.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  cfg.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (value) => {
+                cfg.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (value) => {
+                cfg.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ["planner_title", cfg.planner_title || defaultConfig.planner_title],
+            ["add_button_text", cfg.add_button_text || defaultConfig.add_button_text]
+          ])
+        });
+
+        if (window.elementSdk.config) {
+          config = window.elementSdk.config;
+          applyConfig();
+        }
+      }
+    }
+
+    function applyConfig() {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif';
+      
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.fontSize = `${baseSize}px`;
+      
+      const bgColor = config.background_color || defaultConfig.background_color;
+      document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${adjustColor(bgColor, -20)} 100%)`;
+      
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      document.querySelector('.container').style.background = surfaceColor;
+      document.querySelector('.form-section').style.background = adjustColor(surfaceColor, -5);
+      
+      const textColor = config.text_color || defaultConfig.text_color;
+      document.querySelector('.header h1').style.background = `linear-gradient(135deg, ${bgColor} 0%, ${adjustColor(bgColor, -20)} 100%)`;
+      document.querySelector('.header h1').style.webkitBackgroundClip = 'text';
+      document.querySelector('.header h1').style.webkitTextFillColor = 'transparent';
+      document.querySelector('.header h1').style.backgroundClip = 'text';
+      document.querySelector('.header h1').style.fontSize = `${baseSize * 2.5}px`;
+      
+      document.querySelectorAll('.session-subject').forEach(el => {
+        el.style.color = textColor;
+        el.style.fontSize = `${baseSize * 1.25}px`;
+      });
+      
+      document.querySelectorAll('.form-group label').forEach(el => {
+        el.style.color = textColor;
+        el.style.fontSize = `${baseSize * 0.875}px`;
+      });
+      
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      document.querySelectorAll('.stat-card').forEach(el => {
+        el.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${adjustColor(primaryColor, -20)} 100%)`;
+      });
+      
+      document.querySelector('.add-button').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${adjustColor(primaryColor, -20)} 100%)`;
+      document.querySelector('.add-button').style.fontSize = `${baseSize}px`;
+      
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      document.querySelectorAll('.delete-button').forEach(el => {
+        el.style.background = secondaryColor;
+        el.style.fontSize = `${baseSize * 0.875}px`;
+      });
+      
+      document.getElementById('planner-title').textContent = config.planner_title || defaultConfig.planner_title;
+      document.getElementById('add-button-text').textContent = config.add_button_text || defaultConfig.add_button_text;
+    }
+
+    function adjustColor(color, percent) {
+      const num = parseInt(color.replace("#", ""), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = (num >> 16) + amt;
+      const G = (num >> 8 & 0x00FF) + amt;
+      const B = (num & 0x0000FF) + amt;
+      return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+        (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+        (B < 255 ? B < 1 ? 0 : B : 255))
+        .toString(16).slice(1);
+    }
+
+    document.getElementById('study-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (isSubmitting) return;
+      
+      if (studySessions.length >= 999) {
+        document.getElementById('limit-warning').style.display = 'block';
+        return;
+      }
+      
+      isSubmitting = true;
+      const addButton = document.getElementById('add-button');
+      const originalText = document.getElementById('add-button-text').textContent;
+      document.getElementById('add-button-text').textContent = 'Adding...';
+      addButton.disabled = true;
+      
+      const subject = document.getElementById('subject').value;
+      const topic = document.getElementById('topic').value;
+      const duration = parseFloat(document.getElementById('duration').value);
+      const date = document.getElementById('date').value;
+      
+      const newSession = {
+        subject,
+        topic,
+        duration,
+        date,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(newSession);
+        
+        if (result.isOk) {
+          document.getElementById('study-form').reset();
+          const today = new Date().toISOString().split('T')[0];
+          document.getElementById('date').value = today;
+          document.getElementById('duration').value = '1';
+          document.getElementById('limit-warning').style.display = 'none';
+        } else {
+          alert('Failed to add study session. Please try again.');
+        }
+      }
+      
+      isSubmitting = false;
+      document.getElementById('add-button-text').textContent = originalText;
+      addButton.disabled = false;
+    });
+
+    function renderSessions() {
+      const listContainer = document.getElementById('sessions-list');
+      
+      if (studySessions.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <p>No study sessions yet. Add your first session above!</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const sortedSessions = [...studySessions].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return new Date(b.date) - new Date(a.date);
+      });
+      
+      const existingCards = new Map(
+        [...listContainer.querySelectorAll('.session-card')].map(el => [el.dataset.sessionId, el])
+      );
+      
+      listContainer.innerHTML = '';
+      
+      sortedSessions.forEach(session => {
+        const existingCard = existingCards.get(session.__backendId);
+        
+        if (existingCard) {
+          updateSessionCard(existingCard, session);
+          listContainer.appendChild(existingCard);
+        } else {
+          const card = createSessionCard(session);
+          listContainer.appendChild(card);
+        }
+      });
+    }
+
+    function createSessionCard(session) {
+      const card = document.createElement('div');
+      card.className = `session-card ${session.completed ? 'completed' : ''}`;
+      card.dataset.sessionId = session.__backendId;
+      
+      const formattedDate = new Date(session.date).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      
+      card.innerHTML = `
+        <div class="checkbox-wrapper">
+          <input type="checkbox" class="checkbox" ${session.completed ? 'checked' : ''}>
+        </div>
+        <div class="session-content">
+          <div class="session-subject">${session.subject}</div>
+          <div class="session-topic">${session.topic}</div>
+          <div class="session-meta">
+            <span>📅 ${formattedDate}</span>
+            <span>⏱️ ${session.duration}h</span>
+          </div>
+        </div>
+        <button class="delete-button">Delete</button>
+      `;
+      
+      const checkbox = card.querySelector('.checkbox');
+      checkbox.addEventListener('change', () => toggleComplete(session));
+      
+      const deleteBtn = card.querySelector('.delete-button');
+      deleteBtn.addEventListener('click', () => deleteSession(session, deleteBtn));
+      
+      return card;
+    }
+
+    function updateSessionCard(card, session) {
+      card.className = `session-card ${session.completed ? 'completed' : ''}`;
+      
+      const checkbox = card.querySelector('.checkbox');
+      checkbox.checked = session.completed;
+      
+      const subject = card.querySelector('.session-subject');
+      subject.textContent = session.subject;
+      
+      const topic = card.querySelector('.session-topic');
+      topic.textContent = session.topic;
+      
+      const formattedDate = new Date(session.date).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      
+      const meta = card.querySelector('.session-meta');
+      meta.innerHTML = `
+        <span>📅 ${formattedDate}</span>
+        <span>⏱️ ${session.duration}h</span>
+      `;
+    }
+
+    async function toggleComplete(session) {
+      const updatedSession = { ...session, completed: !session.completed };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.update(updatedSession);
+        if (!result.isOk) {
+          alert('Failed to update session. Please try again.');
+        }
+      }
+    }
+
+    async function deleteSession(session, button) {
+      button.disabled = true;
+      button.textContent = 'Deleting...';
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.delete(session);
+        
+        if (!result.isOk) {
+          alert('Failed to delete session. Please try again.');
+          button.disabled = false;
+          button.textContent = 'Delete';
+        }
+      }
+    }
+
+    function updateStats() {
+      const total = studySessions.length;
+      const completed = studySessions.filter(s => s.completed).length;
+      const totalHours = studySessions.reduce((sum, s) => sum + s.duration, 0);
+      
+      document.getElementById('total-sessions').textContent = total;
+      document.getElementById('completed-sessions').textContent = completed;
+      document.getElementById('total-hours').textContent = totalHours.toFixed(1);
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99bca8c6658231be',t:'MTc2MjY4NDQ4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
